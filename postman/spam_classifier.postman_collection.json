@@ -1,0 +1,62 @@
+{
+  "info": {
+    "name": "Spam Classifier API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "url": "http://127.0.0.1:5000/health" }
+    },
+    {
+      "name": "Predict - spam example",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"WINNER!! You have been selected to receive a free prize. Call 09061701461 now to claim.\"\n}"
+        },
+        "url": "http://127.0.0.1:5000/predict"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('status is 200', () => pm.response.to.have.status(200));",
+          "pm.test('has prediction and confidence', () => {",
+          "  const j = pm.response.json();",
+          "  pm.expect(j).to.have.property('prediction');",
+          "  pm.expect(j.confidence).to.be.within(0, 1);",
+          "});"
+        ]}
+      }]
+    },
+    {
+      "name": "Predict - normal message",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Hey, are we still meeting for lunch tomorrow?\"\n}"
+        },
+        "url": "http://127.0.0.1:5000/predict"
+      }
+    },
+    {
+      "name": "Predict - missing field (expects 400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"wrong key\"\n}" },
+        "url": "http://127.0.0.1:5000/predict"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('status is 400', () => pm.response.to.have.status(400));"
+        ]}
+      }]
+    }
+  ]
+}
